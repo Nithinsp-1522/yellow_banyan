@@ -27,6 +27,9 @@ import logging
 from decimal import Decimal
 from django.utils.safestring import mark_safe
 from django.urls import reverse
+from PIL import Image
+from django.core.exceptions import ValidationError
+
 
 
 logger = logging.getLogger(__name__)
@@ -366,11 +369,11 @@ def add_to_cart(request, product_id):
 
     if existing:
         db.update("UPDATE cart SET quantity = quantity + %s WHERE id=%s", (qty, existing["id"]))
-        return JsonResponse({"status": "updated", "message": "Quantity updated in your cart."})
+        return JsonResponse({"status": "updated", "cart_count": get_cart_count(user_id), "message": "Quantity updated in your cart."})
     else:
         db.insert("INSERT INTO cart (user_id, product_id, quantity) VALUES (%s,%s,%s)",
                   (user_id, product_id, qty))
-        return JsonResponse({"status": "added", "message": "Product added to your cart."})
+        return JsonResponse({"status": "added", "cart_count": get_cart_count(user_id), "message": "Product added to your cart."})
 
 
 
@@ -2077,7 +2080,45 @@ def add_carousel_image(request):
         description = request.POST.get("description", "").strip()
         page_link = request.POST.get("page_link", "").strip()
         offer_text = request.POST.get("offer_text", "").strip()
+        title_color = request.POST.get("title_color", "#000000")
+        description_color = request.POST.get("description_color", "#333333")
         image_file = request.FILES.get("image")
+
+        # ---------- IMAGE VALIDATION ----------
+        ALLOWED_FORMATS = ["JPEG", "JPG", "WEBP"]
+        MAX_FILE_SIZE = 300 * 1024  # 300 KB
+        REQUIRED_WIDTH = 1920
+        REQUIRED_HEIGHT = 800
+
+        try:
+            # File size check
+            if image_file.size > MAX_FILE_SIZE:
+                messages.error(request, "Image size must be under 300 KB.")
+                return redirect(request.path)
+
+            # Image dimension & format check
+            img = Image.open(image_file)
+            width, height = img.size
+            format = img.format.upper()
+
+            if width != REQUIRED_WIDTH or height != REQUIRED_HEIGHT:
+                messages.error(
+                    request,
+                    "Image size must be exactly 1920 × 800 pixels."
+                )
+                return redirect(request.path)
+
+            if format not in ALLOWED_FORMATS:
+                messages.error(
+                    request,
+                    "Only JPG, JPEG, or WebP images are allowed."
+                )
+                return redirect(request.path)
+
+        except Exception:
+            messages.error(request, "Invalid image file.")
+            return redirect(request.path)
+        # ---------- END VALIDATION ----------
 
         # Validation
         if not carousel_name or not image_file:
@@ -2093,9 +2134,9 @@ def add_carousel_image(request):
 
         # ✅ Save record
         db.insert("""
-            INSERT INTO carousel_images (title, description, image, page_link, offer_text)
-            VALUES (%s, %s, %s, %s, %s)
-        """, (carousel_name, description, image_path, page_link, offer_text))
+            INSERT INTO carousel_images (title, description, image, page_link, offer_text, title_color, description_color)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
+        """, (carousel_name, description, image_path, page_link, offer_text, title_color, description_color))
 
         messages.success(request, f"Carousel '{carousel_name}' added successfully!")
         return redirect("carousel-images")
@@ -2157,6 +2198,8 @@ def edit_carousel(request, id):
         description = request.POST.get("description", "").strip()
         page_link = request.POST.get("page_link", "").strip()
         offer_text = request.POST.get("offer_text", "").strip()
+        title_color = request.POST.get("title_color", carousel["title_color"])
+        description_color = request.POST.get("description_color", carousel["description_color"])
         image_file = request.FILES.get("image")
 
         image_path = carousel["image"]
@@ -2165,13 +2208,49 @@ def edit_carousel(request, id):
             filename = get_random_string(8) + "_" + image_file.name
             saved_name = fs.save(filename, image_file)
             image_path = f"carousels/{saved_name}"
+                        # ---------- IMAGE VALIDATION ----------
+            ALLOWED_FORMATS = ["JPEG", "JPG", "WEBP"]
+            MAX_FILE_SIZE = 300 * 1024  # 300 KB
+            REQUIRED_WIDTH = 1920
+            REQUIRED_HEIGHT = 800
+
+            try:
+                # File size check
+                if image_file.size > MAX_FILE_SIZE:
+                    messages.error(request, "Image size must be under 300 KB.")
+                    return redirect(request.path)
+
+                # Image dimension & format check
+                img = Image.open(image_file)
+                width, height = img.size
+                format = img.format.upper()
+
+                if width != REQUIRED_WIDTH or height != REQUIRED_HEIGHT:
+                    messages.error(
+                        request,
+                        "Image Size must be exactly 1920 × 800 pixels."
+                    )
+                    return redirect(request.path)
+
+                if format not in ALLOWED_FORMATS:
+                    messages.error(
+                        request,
+                        "Only JPG, JPEG, or WebP images are allowed."
+                    )
+                    return redirect(request.path)
+
+            except Exception:
+                messages.error(request, "Invalid image file.")
+                return redirect(request.path)
+            # ---------- END VALIDATION ----------
+
 
         # ✅ Use plain triple-quoted string, no f-string
         db.update("""
             UPDATE carousel_images
-            SET title=%s, description=%s, image=%s, page_link=%s, offer_text=%s
+            SET title=%s, description=%s, image=%s, page_link=%s, offer_text=%s, title_color=%s, description_color=%s
             WHERE id=%s
-        """, (title, description, image_path, page_link, offer_text, id))
+        """, (title, description, image_path, page_link, offer_text, title_color, description_color, id))
 
         messages.success(request, "Carousel updated successfully!")
         return redirect("carousel-images")
@@ -2242,6 +2321,34 @@ def add_category(request):
         meta_title = request.POST.get("meta_title", "")
         meta_description = request.POST.get("meta_description", "")
         image_file = request.FILES.get("image")
+        
+        # CATEGORY IMAGE VALIDATION
+        REQUIRED_WIDTH = 400
+        REQUIRED_HEIGHT = 400
+        MAX_SIZE = 200 * 1024
+        ALLOWED_FORMATS = ["JPEG", "JPG", "WEBP"]
+
+        try:
+            if image_file.size > MAX_SIZE:
+                messages.error(request, "Category image must be under 200 KB.")
+                return redirect(request.path)
+
+            img = Image.open(image_file)
+            width, height = img.size
+            format = img.format.upper()
+
+            if width != REQUIRED_WIDTH or height != REQUIRED_HEIGHT:
+                messages.error(request, "Category image must be exactly 400 × 400 pixels.")
+                return redirect(request.path)
+
+            if format not in ALLOWED_FORMATS:
+                messages.error(request, "Only JPG, JPEG, or WebP images are allowed.")
+                return redirect(request.path)
+
+        except Exception:
+            messages.error(request, "Invalid image file.")
+            return redirect(request.path)
+
 
         if not category_name or not image_file:
             messages.error(request, "Please fill all required fields.")
@@ -2284,6 +2391,34 @@ def edit_category(request, id):
         meta_title = request.POST.get("meta_title", "")
         meta_description = request.POST.get("meta_description", "")
         image_file = request.FILES.get("image")
+        
+                # CATEGORY IMAGE VALIDATION
+        REQUIRED_WIDTH = 400
+        REQUIRED_HEIGHT = 400
+        MAX_SIZE = 200 * 1024
+        ALLOWED_FORMATS = ["JPEG", "JPG", "WEBP"]
+
+        try:
+            if image_file.size > MAX_SIZE:
+                messages.error(request, "Category image must be under 200 KB.")
+                return redirect(request.path)
+
+            img = Image.open(image_file)
+            width, height = img.size
+            format = img.format.upper()
+
+            if width != REQUIRED_WIDTH or height != REQUIRED_HEIGHT:
+                messages.error(request, "Category image must be exactly 400 × 400 pixels.")
+                return redirect(request.path)
+
+            if format not in ALLOWED_FORMATS:
+                messages.error(request, "Only JPG, JPEG, or WebP images are allowed.")
+                return redirect(request.path)
+
+        except Exception:
+            messages.error(request, "Invalid image file.")
+            return redirect(request.path)
+
 
         image_path = category["image"]
         if image_file:
@@ -2373,7 +2508,7 @@ def add_subcategory(request):
         return redirect("categories")
 
     # ✅ Pass parent category data to template
-    return render(request, "superadmin/add- subcategory.html", {
+    return render(request, "superadmin/add-Subcategory.html", {
         "categories": categories,
         "parent_category": parent_category,
     })
@@ -2461,6 +2596,33 @@ def add_brand(request):
         meta_description = request.POST.get("meta_description", "").strip()
         category_id = request.POST.get("category_id")
         image_file = request.FILES.get("image")
+        
+        REQUIRED_WIDTH = 400
+        REQUIRED_HEIGHT = 400
+        MAX_SIZE = 200 * 1024
+        ALLOWED_FORMATS = ["JPEG", "JPG", "WEBP"]
+
+        if image_file:
+            try:
+                if image_file.size > MAX_SIZE:
+                    messages.error(request, "Brand image must be under 200 KB.")
+                    return redirect(request.path)
+
+                img = Image.open(image_file)
+                width, height = img.size
+                format = img.format.upper()
+
+                if width != REQUIRED_WIDTH or height != REQUIRED_HEIGHT:
+                    messages.error(request, "Brand image must be exactly 400 × 400 pixels.")
+                    return redirect(request.path)
+
+                if format not in ALLOWED_FORMATS:
+                    messages.error(request, "Only JPG, JPEG, or WebP images are allowed.")
+                    return redirect(request.path)
+
+            except Exception:
+                messages.error(request, "Invalid brand image file.")
+                return redirect(request.path)
 
         # ✅ Validation
         if not brand_name or not category_id or not image_file:
@@ -2542,6 +2704,33 @@ def edit_brand(request, id):
             filename = get_random_string(8) + "_" + image_file.name
             saved_name = fs.save(filename, image_file)
             image_path = f"brands/{saved_name}"
+            
+            REQUIRED_WIDTH = 400
+            REQUIRED_HEIGHT = 400
+            MAX_SIZE = 200 * 1024
+            ALLOWED_FORMATS = ["JPEG", "JPG", "WEBP"]
+
+            if image_file:
+                try:
+                    if image_file.size > MAX_SIZE:
+                        messages.error(request, "Brand image must be under 200 KB.")
+                        return redirect(request.path)
+
+                    img = Image.open(image_file)
+                    width, height = img.size
+                    format = img.format.upper()
+
+                    if width != REQUIRED_WIDTH or height != REQUIRED_HEIGHT:
+                        messages.error(request, "Brand image must be exactly 400 × 400 pixels.")
+                        return redirect(request.path)
+
+                    if format not in ALLOWED_FORMATS:
+                        messages.error(request, "Only JPG, JPEG, or WebP images are allowed.")
+                        return redirect(request.path)
+
+                except Exception:
+                    messages.error(request, "Invalid brand image file.")
+                    return redirect(request.path)
             
         if not brand_name:
             messages.error(request, "Brand name is required.")

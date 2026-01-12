@@ -32,23 +32,54 @@
                   {% csrf_token %}
                   <div class="card-body p-6">
                      <h4 class="mb-5 h5">Brand Image</h4>
-                     <div class="mb-4 d-flex">
-                        <div class="position-relative">
-                           <img id="previewImage" class="image icon-shape icon-xxxl bg-light rounded-4"
-                              src="{% static 'assets/images/icons/placeholder-img.jpg' %}" alt="Image" />
 
-                           <div class="file-upload position-absolute end-0 top-0 mt-n2 me-n1">
-                              <input type="file" name="image" class="file-input" accept="image/*" onchange="previewFile(event)" required />
-                              <span class="icon-shape icon-sm rounded-circle bg-white">
-                                 <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor"
-                                    class="bi bi-pencil-fill text-muted" viewBox="0 0 16 16">
-                                    <path
-                                       d="M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708l-3-3zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.207l6.5-6.5z" />
-                                 </svg>
-                              </span>
-                           </div>
-                        </div>
-                     </div>
+<div class="mb-4">
+   <div class="d-flex align-items-start gap-4">
+
+      <!-- LEFT: Image preview & upload -->
+      <div class="position-relative">
+
+         <img id="previewImage"
+              class="image icon-shape icon-xxxl bg-light rounded-4"
+              src="{% static 'assets/images/icons/placeholder-img.jpg' %}"
+              alt="Brand Image"
+              style="width:150px; height:150px; object-fit:contain;" />
+
+         <div class="file-upload position-absolute end-0 top-0 mt-n2 me-n1">
+            <input type="file"
+                   name="image"
+                   class="file-input"
+                   accept="image/jpeg,image/jpg,image/webp"
+                   onchange="previewFile(event)"
+                   required />
+            <span class="icon-shape icon-sm rounded-circle bg-white shadow">
+               <svg xmlns="http://www.w3.org/2000/svg"
+                    width="12" height="12"
+                    fill="currentColor"
+                    class="bi bi-pencil-fill text-muted"
+                    viewBox="0 0 16 16">
+                  <path
+                     d="M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708l-3-3zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5 0 0 1 .5.5v.5h.5a.5 0 0 1 .5.5v.5h.5a.5 0 0 1 .5.5v.207l6.5-6.5z" />
+               </svg>
+            </span>
+         </div>
+
+      </div>
+
+      <!-- RIGHT: Image rules -->
+      <div class="flex-grow-1">
+         <div class="alert alert-info py-2 mb-0">
+            <strong>Brand image requirements:</strong><br>
+            • Resolution: <b>400 × 400 px</b><br>
+            • Aspect ratio: <b>1 : 1 (square)</b><br>
+            • Format: <b>JPG / JPEG / WebP</b><br>
+            • Max size: <b>200 KB</b>
+         </div>
+      </div>
+
+   </div>
+</div>
+
 
                      <h4 class="mb-4 h5 mt-5">Brand Information</h4>
 

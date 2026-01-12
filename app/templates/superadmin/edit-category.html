@@ -32,20 +32,46 @@
                   {% csrf_token %}
                   <div class="card-body p-6">
                      <h4 class="mb-5 h5">Category Image</h4>
-                     <div class="mb-4 d-flex">
-                        <div class="position-relative">
-                           <img id="previewImage" class="image icon-shape icon-xxxl bg-light rounded-4"
-                              src="/media/{{ category.image }}" alt="{{ category.name }}"
-                              style="width:150px; height:150px; object-fit:cover;" />
-                           <div class="file-upload position-absolute end-0 top-0 mt-n2 me-n1">
-                              <input type="file" name="image" class="file-input" accept="image/*"
-                                 onchange="previewFile(event)" />
-                              <span class="icon-shape icon-sm rounded-circle bg-white">
-                                 <i class="bi bi-pencil-fill text-muted"></i>
-                              </span>
-                           </div>
-                        </div>
-                     </div>
+
+<div class="mb-4">
+   <div class="d-flex align-items-start gap-4">
+
+      <!-- LEFT: Image preview & upload -->
+      <div class="position-relative">
+
+         <img id="previewImage"
+              class="image icon-shape icon-xxxl bg-light rounded-4"
+              src="/media/{{ category.image }}"
+              alt="{{ category.name }}"
+              style="width:150px; height:150px; object-fit:contain;" />
+
+         <div class="file-upload position-absolute end-0 top-0 mt-n2 me-n1">
+            <input type="file"
+                   name="image"
+                   class="file-input"
+                   accept="image/jpeg,image/jpg,image/webp"
+                   onchange="previewFile(event)" />
+            <span class="icon-shape icon-sm rounded-circle bg-white shadow">
+               <i class="bi bi-pencil-fill text-muted"></i>
+            </span>
+         </div>
+
+      </div>
+
+      <!-- RIGHT: Image rules -->
+      <div class="flex-grow-1">
+         <div class="alert alert-info py-2 mb-0">
+            <strong>Category image requirements:</strong><br>
+            • Resolution: <b>400 × 400 px</b><br>
+            • Aspect ratio: <b>1 : 1 (square)</b><br>
+            • Format: <b>JPG / JPEG / WebP</b><br>
+            • Max size: <b>200 KB</b>
+         </div>
+      </div>
+
+   </div>
+</div>
+
 
                      <h4 class="mb-4 h5 mt-5">Category Information</h4>
                      <div class="row">

@@ -15,8 +15,15 @@
                   {% if c.offer_text %}
                   <span class="badge text-bg-warning">{{ c.offer_text }}</span>
                   {% endif %}
-                  <h2 class="text-dark display-5 fw-bold mt-4">{{ c.title }}</h2>
-                  <p class="lead">{{ c.description }}</p>
+                  <h2 class="display-5 fw-bold mt-4"
+    style="color: {{ c.title_color }};">
+   {{ c.title }}
+</h2>
+
+<p class="lead"
+   style="color: {{ c.description_color }};">
+   {{ c.description }}
+</p>
                   {% if c.page_link %}
                   <a href="{{ c.page_link }}" class="btn btn-dark mt-3">
                            Shop Now
@@ -42,17 +49,33 @@
          <div class="category-slider">
             {% for category in first_10_categories %}
             <!-- Categoty Repeat Start -->
-            <div class="item">
-               <a href="{% url 'category-products' category.id %}" class="text-decoration-none text-inherit">
-                  <div class="card card-product mb-lg-4">
-                     <div class="card-body text-center py-8">
-                        <img src="/media/{{ category.image }}" alt="Grocery Ecommerce Template"
-                           class="mb-3 img-fluid" />
-                        <div class="text-truncate">{{ category.name}}</div>
-                     </div>
-                  </div>
-               </a>
+            <div class="item h-100">
+   <a href="{% url 'category-products' category.id %}" class="text-decoration-none text-inherit h-100">
+      <div class="card card-product h-100 mb-lg-4">
+         <div class="card-body d-flex flex-column align-items-center justify-content-between text-center py-4">
+
+            <!-- Image Wrapper -->
+            <div class="d-flex align-items-center justify-content-center" style="height:120px;">
+               <img src="/media/{{ category.image }}"
+                    alt="{{ category.name }}"
+                    class="img-fluid"
+                    style="max-height:100%; max-width:100%;" />
             </div>
+
+            <!-- Category Name -->
+            <div class="text-truncate mt-3 w-100"
+     title="{{ category.name }}"
+     data-bs-toggle="tooltip"
+     data-bs-placement="top">
+   {{ category.name }}
+</div>
+
+
+         </div>
+      </div>
+   </a>
+</div>
+
             {% endfor %}
             <!-- Category Repeat End -->
          </div>
@@ -110,14 +133,16 @@
                               <a href="{% url 'brand-products' brand.id %}" class="text-decoration-none text-inherit">
                                  <!-- card -->
                                  <div class="card h-100 d-flex flex-column align-items-center justify-content-between p-4">
-    <div class="d-flex align-items-center justify-content-center mb-3" style="height: 100px;">
-        <img src="/media/{{ brand.image }}" class="img-fluid" style="max-height: 80px;">
-    </div>
-    <div class="text-center fw-semibold">
-        {{ brand.name }}
-    </div>
-</div>
-
+                                    <div class="d-flex align-items-center justify-content-center mb-3" style="height: 100px;">
+                                       <img src="/media/{{ brand.image }}" class="img-fluid" style="max-height: 80px;">
+                                    </div>
+                                    <div class="text-center fw-semibold"
+                                       title="{{ brand.name }}"
+                                       data-bs-toggle="tooltip"
+                                       data-bs-placement="top">
+                                          {{ brand.name }}
+                                    </div>
+                                 </div>
                               </a>
                            </div> 
                            {% endfor %}
@@ -183,99 +208,10 @@
 
    <!-- Popular Products End-->
 
-
-   <section>
-      <div class="container">
-         <div class="row">
-            <div class="col-md-12 mb-6">
-               <h3 class="mb-0">Daily Best Sells</h3>
-            </div>
-         </div>
-         <div class="table-responsive-lg pb-6">
-            <div class="row row-cols-lg-4 row-cols-1 row-cols-md-2 g-4 flex-nowrap">
-               <div class="col">
-                  <div class="pt-8 px-6 px-xl-8 rounded"
-                     style="background: url({}) no-repeat; background-size: cover; height: 470px">
-                     <div>
-                        <h3 class="fw-bold text-white">100% Organic Coffee Beans.</h3>
-                        <p class="text-white">Get the best deal before close.</p>
-                        <a href="#!" class="btn btn-primary">
-                           Shop Now
-                           <i class="feather-icon icon-arrow-right ms-1"></i>
-                        </a>
-                     </div>
-                  </div>
-               </div>
-
-               <!-- Daily Deals Start -->
-               <div class="col">
-                  <div class="card card-product">
-                     <div class="card-body">
-                        <div class="text-center position-relative">
-                           <a href="pages/shop-single.html"><img
-                                 src=""
-                                 alt="Grocery Ecommerce Template" class="mb-3 img-fluid" /></a>
-
-                           <div class="card-product-action">
-                              <a href="#!" class="btn-action" data-bs-toggle="modal" data-bs-target="#quickViewModal">
-                                 <i class="bi bi-eye" data-bs-toggle="tooltip" data-bs-html="true"
-                                    title="Quick View"></i>
-                              </a>
-                              <a href="#!" class="btn-action" data-bs-toggle="tooltip" data-bs-html="true"
-                                 title="Wishlist"><i class="bi bi-heart"></i></a>
-                              <a href="#!" class="btn-action" data-bs-toggle="tooltip" data-bs-html="true"
-                                 title="Compare"><i class="bi bi-arrow-left-right"></i></a>
-                           </div>
-                        </div>
-                        <div class="text-small mb-1">
-                           <a href="#!" class="text-decoration-none text-muted"><small>Tea, Coffee & Drinks</small></a>
-                        </div>
-                        <h2 class="fs-6"><a href="pages/shop-single.html"
-                              class="text-inherit text-decoration-none">Roast Ground Coffee</a></h2>
-
-                        <div class="d-flex justify-content-between align-items-center mt-3">
-                           <div>
-                              <span class="text-dark">$13</span>
-                              <span class="text-decoration-line-through text-muted">$18</span>
-                           </div>
-                           <div>
-                              <small class="text-warning">
-                                 <i class="bi bi-star-fill"></i>
-                                 <i class="bi bi-star-fill"></i>
-                                 <i class="bi bi-star-fill"></i>
-                                 <i class="bi bi-star-fill"></i>
-                                 <i class="bi bi-star-half"></i>
-                              </small>
-                              <span><small>4.5</small></span>
-                           </div>
-                        </div>
-                        <div class="d-grid mt-2">
-                           <a href="#!" class="btn btn-primary">
-                              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                 stroke-linejoin="round" class="feather feather-plus">
-                                 <line x1="12" y1="5" x2="12" y2="19"></line>
-                                 <line x1="5" y1="12" x2="19" y2="12"></line>
-                              </svg>
-                              Add to cart
-                           </a>
-                        </div>
-                        <div class="d-flex justify-content-start text-center mt-3">
-                           <div class="deals-countdown w-100" data-countdown="2028/10/10 00:00:00"></div>
-                        </div>
-                     </div>
-                  </div>
-               </div>
-               <!-- Daily Deals End -->
-
-            </div>
-         </div>
-      </div>
-   </section>
    <section class="my-lg-14 my-8">
       <div class="container">
 
-         <div class="row">
+         <!-- <div class="row">
             <div class="col-md-6 col-lg-3">
                <div class="mb-8 mb-xl-0">
                   <div class="mb-6"><img src="" alt="" /></div>
@@ -284,7 +220,7 @@
                   </p>
                </div>
             </div>
-         </div>
+         </div> -->
       </div>
    </section>
 </main>
@@ -491,4 +427,11 @@
   });
 </script>
  
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+  tooltipTriggerList.map(el => new bootstrap.Tooltip(el));
+});
+</script>
+
 {% endblock %}

@@ -167,7 +167,7 @@
          <div class="row w-100 align-items-center g-0 gx-lg-3">
             <div class="col-xxl-9 col-lg-8">
                <div class="d-flex align-items-center">
-                  <a class="navbar-brand d-none d-lg-block" href="{% url 'adminlogin' %}">
+                  <a class="navbar-brand d-none d-lg-block" href="{% url 'index' %}">
                      <img src="{% static 'assets/images/logo/freshcart-logo.svg' %}" alt="eCommerce HTML Template" />
                   </a>
                   <div class="w-100 ms-4 d-none d-lg-block">
@@ -189,35 +189,75 @@
                   </div>
                </div>
                <div class="d-flex justify-content-between w-100 d-lg-none">
-                  <a class="navbar-brand" href="{% url 'adminlogin' %}">
+                  <a class="navbar-brand" href="{% url 'index' %}">
                      <img src="{% static 'assets/images/logo/freshcart-logo.svg' %}" alt="eCommerce HTML Template" />
                   </a>
                   <div class="d-flex align-items-center lh-1">
                      <div class="list-inline me-4">
                         <div class="list-inline-item">
                            {% if request.session.user_name %}
-                           <!-- ✅ Responsive Logged-in User Display -->
-                           <div class="d-flex align-items-center flex-wrap text-nowrap">
-                              <i class="bi bi-person-circle fs-5 text-primary me-1"></i>
-                              <span class="fw-semibold text-dark me-2">{{ request.session.user_name }}</span>
-                              <a href="{% url 'userlogout' %}"
-                                 class="text-danger small text-decoration-none d-none d-sm-inline ms-2">
-                                 Logout
-                              </a>
-                              <!-- Mobile logout icon -->
-                              <a href="{% url 'userlogout' %}" class="text-danger ms-2 d-inline d-sm-none fs-5"
-                                 title="Logout">
-                                 <i class="bi bi-box-arrow-right"></i>
-                              </a>
-                           </div>
-                           {% else %}
-                           <!-- 👤 Default login button -->
-                           <a href="#" class="text-reset d-flex align-items-center" data-bs-toggle="modal"
-                              data-bs-target="#userModal">
-                              <i class="bi bi-person-circle fs-5"></i>
-                              <span class="ms-1 d-none d-md-inline">Login</span>
-                           </a>
-                           {% endif %}
+<!-- ✅ Logged-in User with Profile Dropdown -->
+<div class="dropdown d-flex align-items-center text-nowrap">
+   <a href="#"
+      class="d-flex align-items-center text-reset dropdown-toggle"
+      data-bs-toggle="dropdown"
+      aria-expanded="false">
+      <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-2"
+           style="width:32px; height:32px; font-size:0.9rem;">
+         {{ request.session.user_name|first|upper }}
+      </div>
+      <span class="fw-semibold text-dark d-none d-md-inline">{{ request.session.user_name }}</span>
+   </a>
+
+   <ul class="dropdown-menu dropdown-menu-end shadow-sm" style="min-width: 240px;">
+      
+      <!-- User info -->
+      <li class="px-3 py-2">
+         <div class="fw-semibold text-dark">
+            {{ request.session.user_name }}
+         </div>
+         <div class="small text-muted text-truncate">
+            {{ request.session.user_email }}
+         </div>
+          <small class="text-muted">
+             {{ user_coins|default:0 }} Leaves
+         </small>
+      </li>
+
+      <li><hr class="dropdown-divider"></li>
+
+      <!-- Menu items -->
+      <li>
+         <a class="dropdown-item" href="{% url 'profile' %}">
+            <i class="bi bi-person me-2"></i> My Profile
+         </a>
+      </li>
+      <li>
+         <a class="dropdown-item" href="{% url 'order-details' %}">
+            <i class="bi bi-box-seam me-2"></i> My Orders
+         </a>
+      </li>
+
+      <li><hr class="dropdown-divider"></li>
+
+      <li>
+         <a class="dropdown-item text-danger" href="{% url 'userlogout' %}">
+            <i class="bi bi-box-arrow-right me-2"></i> Logout
+         </a>
+      </li>
+   </ul>
+</div>
+
+{% else %}
+<!-- 👤 Login button (DO NOT TOUCH – modal safe) -->
+<a href="#"
+   class="text-reset d-flex align-items-center"
+   data-bs-toggle="modal"
+   data-bs-target="#userModal">
+   <i class="bi bi-person-circle fs-5"></i>
+   <span class="ms-1 d-none d-md-inline">Login</span>
+</a>
+{% endif %}
 
 
                         </div>
@@ -271,28 +311,83 @@
             <div class="col-xxl-3 col-lg-4 d-flex align-items-center">
                <div class="list-inline ms-auto d-lg-block d-none">
                   <div class="list-inline-item me-5">
-                     <!-- login -->
-                     {% if request.session.user_name %}
-                     <!-- ✅ Logged-in user display -->
-                     <div class="d-inline-flex align-items-center">
-                        <i class="bi bi-person-circle fs-5 me-2 text-primary"></i>
-                        <span class="fw-semibold text-dark">{{ request.session.user_name }}</span>
-                        <a href="{% url 'userlogout' %}" class="ms-3 text-danger small text-decoration-none">Logout</a>
-                     </div>
-                     {% else %}
-                     <!-- 👤 Default login button -->
-                     <a href="#" class="text-reset" data-bs-toggle="modal" data-bs-target="#userModal">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                           stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                           class="feather feather-user">
-                           <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                           <circle cx="12" cy="7" r="4"></circle>
-                        </svg>
-                        <span class="ms-1">Login</span>
-                     </a>
-                     {% endif %}
-                     <!-- login end -->
-                  </div>
+   <!-- login -->
+   {% if request.session.user_name %}
+   <!-- ✅ Logged-in User with Profile Dropdown (Desktop) -->
+   <div class="dropdown d-inline-flex align-items-center text-nowrap">
+      <a href="#"
+         class="d-inline-flex align-items-center text-reset dropdown-toggle"
+         data-bs-toggle="dropdown"
+         aria-expanded="false">
+
+         <!-- Avatar -->
+         <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-2"
+              style="width:32px; height:32px; font-size:0.9rem;">
+            {{ request.session.user_name|first|upper }}
+         </div>
+
+         <span class="fw-semibold text-dark d-none d-md-inline">
+            {{ request.session.user_name }}
+         </span>
+      </a>
+
+      <ul class="dropdown-menu dropdown-menu-end shadow-sm" style="min-width:240px;">
+
+         <!-- User info -->
+         <li class="px-3 py-2">
+            <div class="fw-semibold text-dark">
+               {{ request.session.user_name }}
+            </div>
+            <div class="small text-muted text-truncate">
+               {{ request.session.user_email }}
+            </div>
+             <small class="text-muted">
+             {{ user_coins|default:0 }} Leaves
+         </small>
+         </li>
+
+         <li><hr class="dropdown-divider"></li>
+
+         <!-- Menu items -->
+         <li>
+            <a class="dropdown-item" href="{% url 'profile' %}">
+               <i class="bi bi-person me-2"></i> My Profile
+            </a>
+         </li>
+         <li>
+            <a class="dropdown-item" href="{% url 'order-details' %}">
+               <i class="bi bi-box-seam me-2"></i> My Orders
+            </a>
+         </li>
+
+         <li><hr class="dropdown-divider"></li>
+
+         <li>
+            <a class="dropdown-item text-danger" href="{% url 'userlogout' %}">
+               <i class="bi bi-box-arrow-right me-2"></i> Logout
+            </a>
+         </li>
+      </ul>
+   </div>
+
+   {% else %}
+   <!-- 👤 Default login button (UNCHANGED – modal safe) -->
+   <a href="#"
+      class="text-reset"
+      data-bs-toggle="modal"
+      data-bs-target="#userModal">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+           fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round"
+           class="feather feather-user">
+         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+         <circle cx="12" cy="7" r="4"></circle>
+      </svg>
+      <span class="ms-1">Login</span>
+   </a>
+   {% endif %}
+   <!-- login end -->
+</div>
 
                   <!-- ❤️ Wishlist -->
 <div class="list-inline-item me-4">
