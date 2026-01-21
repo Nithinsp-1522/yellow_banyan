@@ -709,9 +709,9 @@
                         <a class="nav-link" href="{% url 'index' %}">Home</a>
                      </li>
 
-                     <li class="nav-item">
+                     <!-- <li class="nav-item">
                         <a class="nav-link" href="{% url 'about' %}">About Us</a>
-                     </li>
+                     </li> -->
                      <li class="nav-item">
                         <a class="nav-link" href="{% url 'shop-all' %}">All Products</a>
                      </li>
@@ -757,16 +757,16 @@
                      <!-- </div>
                            </div>
                         </li> -->
-                     <li class="nav-item">
+                     <!-- <li class="nav-item">
                         <a class="nav-link" href="{% url 'contact' %}">Contact Us</a>
-                     </li>
+                     </li> -->
                      {% if request.session.user_id %}
                      <li class="nav-item">
                         <a class="nav-link" href="{% url 'profile' %}">My Account</a>
                      </li>
                      {% endif %}
 
-
+                     
                   </ul>
                </div>
             </div>
@@ -979,6 +979,125 @@
          </div>
       </div>
    </footer>
+
+   <!-- Grow with Us – Bottom Right -->
+<div class="position-fixed bottom-0 end-0 mb-10 me-10 d-none d-lg-block"
+     style="z-index:1080;">
+
+  <button
+      id="growWithUsBtn"
+      type="button"
+      class="btn btn-warning text-dark fw-semibold rounded-pill px-8 py-4 shadow"
+      data-bs-toggle="popover"
+      data-bs-placement="top"
+      data-bs-container="body"
+      data-bs-html="true"
+      data-bs-content='
+        <div class="p-3" style="min-width:240px;">
+          <h6 class="fw-semibold mb-2">Grow with Yellow Banyan</h6>
+          <p class="small text-muted mb-3">
+            Partner with us and sell your products.
+          </p>
+          <a href="{% url "contact" %}" class="btn btn-warning w-100 fw-semibold">
+            Become a Seller
+          </a>
+        </div>
+      '>
+      Grow with us
+  </button>
+
+</div>
+
+<!-- Grow with Us – Mobile -->
+<div class="position-fixed bottom-0 end-0 mb-3 me-3 d-lg-none"
+     style="z-index:1080;">
+
+  <button
+      class="btn btn-warning text-dark fw-semibold rounded-pill px-4 py-2 shadow"
+      data-bs-toggle="modal"
+      data-bs-target="#growWithUsModal">
+      Grow with us
+  </button>
+
+</div>
+
+<!-- Grow with Us – Mobile Modal -->
+<div class="modal fade" id="growWithUsModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content rounded-4">
+
+      <div class="modal-header border-0">
+        <h5 class="modal-title fw-semibold">Grow with Yellow Banyan</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body pt-0">
+        <p class="small text-muted mb-3">
+          Partner with us and sell your products.
+        </p>
+
+        <a href="{% url 'contact' %}" class="btn btn-warning w-100 fw-semibold">
+          Become a Seller
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+  if (window.innerWidth < 992) return; // desktop only
+
+  const btn = document.getElementById("growWithUsBtn");
+
+  const popover = new bootstrap.Popover(btn, {
+    trigger: 'manual',
+    placement: 'top',
+    container: 'body',
+    fallbackPlacements: []
+  });
+
+  let isOver = false;
+
+  btn.addEventListener("mouseenter", () => {
+    popover.show();
+  });
+
+  btn.addEventListener("mouseleave", () => {
+    setTimeout(() => {
+      if (!isOver) popover.hide();
+    }, 150);
+  });
+
+  document.addEventListener("mouseover", (e) => {
+    const pop = document.querySelector(".popover");
+    if (!pop) return;
+
+    if (pop.contains(e.target)) {
+      isOver = true;
+    } else {
+      isOver = false;
+    }
+  });
+
+  document.addEventListener("mouseout", (e) => {
+    const pop = document.querySelector(".popover");
+    if (!pop) return;
+
+    if (!pop.contains(e.relatedTarget) && !btn.contains(e.relatedTarget)) {
+      isOver = false;
+      popover.hide();
+    }
+  });
+
+});
+</script>
+
+
+
+
    <!-- Javascript-->
    <!-- Libs JS -->
    <!-- <script src="../assets/libs/jquery/dist/jquery.min.js"></script> -->
